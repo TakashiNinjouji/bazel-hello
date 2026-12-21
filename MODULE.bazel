@@ -6,7 +6,8 @@ bazel_dep(name = "rules_python", version = "2.5.2")
 
 local_path_override(
     module_name = "rules_license",
-    path = "/home/ubu/work/github.com/bazelbuild/rules_license",
+    remote = "https://github.com/TakasahiNinjouji/rules_license.git",
+    commit = "b5d7a6c81dbfdf1827284fcee78cf3894f8aa367",
 )
 
 
