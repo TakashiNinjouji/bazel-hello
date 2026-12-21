@@ -1,0 +1,12 @@
+module(name = "hello", version = "0.0.1")
+
+bazel_dep(name = "rules_cc", version = "0.2.31")
+bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "rules_python", version = "2.5.2")
+
+local_path_override(
+    module_name = "rules_license",
+    path = "/home/ubu/work/github.com/bazelbuild/rules_license",
+)
+
+

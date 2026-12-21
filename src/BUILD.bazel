@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_license//rules:license.bzl", "license")
+load("@rules_license//rules:sbom.bzl", "generate_sbom")
+load("//tools/spdx:spdx.bzl", "spdx_sbom")
+
+package(default_applicable_licenses = [":license"])
+
+license(
+    name = "license",
+    license_kinds = ["@rules_license//licenses/spdx:MIT-0"],
+    license_text = "LICENSE",
+    package_name = "hello",
+    package_version = "0.0.1",
+    copyright_notice = "Copyright 2026 Takashi Ninjouji",
+)
+
+cc_library(
+    name = "hello",
+    srcs = ["hello.c"],
+    hdrs = ["hello.h"],
+)
+
+cc_binary(
+    name = "myHello",
+    srcs = ["main.c"],
+    deps = [":hello"],
+)
+
+# rules_license: SPDX 2.2 tag-value, one entry per Bazel package
+generate_sbom(
+    name = "myHello_sbom",
+    deps = [":myHello"],
+    out = "myHello.spdx",
+)
+
+# tools/spdx: SPDX 2.3 JSON, one package per target (incl. the static library)
+spdx_sbom(
+    name = "myHello_spdx",
+    deps = [":myHello"],
+    out = "myHello.spdx.json",
+    namespace_prefix = "https://github.com/TakashiNinjouji/bazel-hello/spdx/hello",
+    supplier = "Person: Takashi Ninjouji",
+)
