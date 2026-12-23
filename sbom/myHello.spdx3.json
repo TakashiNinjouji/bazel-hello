@@ -1,0 +1,147 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "Bazel Supply Chain Tools SPDX generator",
+      "spdxId": "SPDXRef:SoftwareAgent-1",
+      "type": "SoftwareAgent"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "packageUrl",
+          "identifier": "pkg:bazel/supply-chain-go@0.0.12",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "name": "Bazel Supply Chain Tools SPDX generator",
+      "spdxId": "SPDXRef:Tool-1",
+      "type": "Tool"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "Takashi Ninjouji",
+      "spdxId": "SPDXRef:agent-26254d5bc29c8de4a5d5995c14357a06f2e1a031dc8b08b5c830884ebb2c13b0",
+      "type": "Person"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "myHello",
+      "software_packageUrl": "pkg:generic/myHello@0.0.1",
+      "software_packageVersion": "0.0.1",
+      "spdxId": "SPDXRef:dep-0",
+      "suppliedBy": "SPDXRef:agent-26254d5bc29c8de4a5d5995c14357a06f2e1a031dc8b08b5c830884ebb2c13b0",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "hello",
+      "software_packageUrl": "pkg:generic/hello@0.0.1",
+      "software_packageVersion": "0.0.1",
+      "spdxId": "SPDXRef:dep-1",
+      "suppliedBy": "SPDXRef:agent-26254d5bc29c8de4a5d5995c14357a06f2e1a031dc8b08b5c830884ebb2c13b0",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "from": "SPDXRef:dep-0",
+      "relationshipType": "dependsOn",
+      "spdxId": "SPDXRef:rel-0",
+      "to": [
+        "SPDXRef:dep-1"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "from": "SPDXRef:dep-0",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "SPDXRef:rel-1",
+      "to": [
+        "https://spdx.org/licenses/MIT-0"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "from": "SPDXRef:dep-1",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "SPDXRef:rel-2",
+      "to": [
+        "https://spdx.org/licenses/MIT-0"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "element": [
+        "SPDXRef:SoftwareAgent-1",
+        "SPDXRef:Tool-1",
+        "SPDXRef:agent-26254d5bc29c8de4a5d5995c14357a06f2e1a031dc8b08b5c830884ebb2c13b0",
+        "SPDXRef:dep-0",
+        "SPDXRef:dep-1",
+        "SPDXRef:rel-0",
+        "SPDXRef:rel-1",
+        "SPDXRef:rel-2",
+        "https://spdx.org/licenses/MIT-0"
+      ],
+      "rootElement": [
+        "SPDXRef:dep-0"
+      ],
+      "software_sbomType": [
+        "build"
+      ],
+      "spdxId": "SPDXRef:sbom",
+      "type": "software_Sbom"
+    },
+    {
+      "@id": "_:CreationInfo-1",
+      "created": "2026-12-23T10:09:59Z",
+      "createdBy": [
+        "SPDXRef:SoftwareAgent-1"
+      ],
+      "createdUsing": [
+        "SPDXRef:Tool-1"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "CC0-1.0",
+      "simplelicensing_licenseText": "NOASSERTION",
+      "spdxId": "https://spdx.org/licenses/CC0-1.0",
+      "type": "expandedlicensing_ListedLicense"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "name": "MIT-0",
+      "simplelicensing_licenseText": "NOASSERTION",
+      "spdxId": "https://spdx.org/licenses/MIT-0",
+      "type": "expandedlicensing_ListedLicense"
+    },
+    {
+      "creationInfo": "_:CreationInfo-1",
+      "dataLicense": "https://spdx.org/licenses/CC0-1.0",
+      "name": "myHello",
+      "namespaceMap": [
+        {
+          "namespace": "https://spdx.org/spdxdocs/pkg:generic%2FmyHello@0.0.1#",
+          "prefix": "SPDXRef",
+          "type": "NamespaceMap"
+        }
+      ],
+      "profileConformance": [
+        "core",
+        "software"
+      ],
+      "rootElement": [
+        "SPDXRef:sbom"
+      ],
+      "spdxId": "https://spdx.org/spdxdocs/pkg:generic%2FmyHello@0.0.1",
+      "type": "SpdxDocument"
+    }
+  ]
+}
