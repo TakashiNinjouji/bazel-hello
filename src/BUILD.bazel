@@ -1,6 +1,11 @@
+load("@package_metadata//attributes:supplier.bzl", "supplier")
+load("@package_metadata//licenses/rules:license.bzl", package_license = "license")
+load("@package_metadata//rules:package_metadata.bzl", "package_metadata")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_license//rules:license.bzl", "license")
-load("@rules_license//rules:sbom.bzl", "generate_sbom")
+load("@supply_chain_tools//sbom:cyclonedx.bzl", "cyclonedx")
+load("@supply_chain_tools//sbom:sbom.bzl", "sbom")
+load("@supply_chain_tools//sbom:spdx.bzl", "spdx")
 load("//tools/spdx:spdx.bzl", "spdx_sbom")
 
 package(default_applicable_licenses = [":license"])
@@ -14,30 +19,74 @@ license(
     copyright_notice = "Copyright 2026 Takashi Ninjouji",
 )
 
+package_license(
+    name = "spdx_license",
+    kind = "@package_metadata//licenses/spdx:MIT-0",
+    text = "LICENSE",
+)
+
+supplier(
+    name = "supplier",
+    entity_name = "Takashi Ninjouji",
+    type = "person",
+)
+
+[
+    package_metadata(
+        name = component + "_metadata",
+        attributes = [
+            ":spdx_license",
+            ":supplier",
+        ],
+        purl = "pkg:generic/%s@0.0.1" % component,
+    )
+    for component in [
+        "hello",
+        "myHello",
+    ]
+]
+
 cc_library(
     name = "hello",
     srcs = ["hello.c"],
     hdrs = ["hello.h"],
+    applicable_licenses = [
+        ":license",
+        ":hello_metadata",
+    ],
 )
 
 cc_binary(
     name = "myHello",
     srcs = ["main.c"],
+    applicable_licenses = [
+        ":license",
+        ":myHello_metadata",
+    ],
     deps = [":hello"],
 )
 
-# rules_license: SPDX 2.2 tag-value, one entry per Bazel package
-generate_sbom(
-    name = "myHello_sbom",
-    deps = [":myHello"],
-    out = "myHello.spdx",
-)
-
-# tools/spdx: SPDX 2.3 JSON, one package per target (incl. the static library)
 spdx_sbom(
     name = "myHello_spdx",
     deps = [":myHello"],
     out = "myHello.spdx.json",
     namespace_prefix = "https://github.com/TakashiNinjouji/bazel-hello/spdx/hello",
     supplier = "Person: Takashi Ninjouji",
+)
+
+sbom(
+    name = "myHello_supply_chain",
+    target = ":myHello",
+)
+
+spdx(
+    name = "myHello_spdx3",
+    out = "myHello.spdx3.json",
+    sbom = ":myHello_supply_chain",
+)
+
+cyclonedx(
+    name = "myHello_cyclonedx",
+    out = "myHello.cdx.json",
+    sbom = ":myHello_supply_chain",
 )

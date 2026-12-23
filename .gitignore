@@ -1,5 +1,3 @@
-# Bazel
 /bazel-*
-# CMake
 /build/
 /out/

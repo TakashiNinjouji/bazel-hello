@@ -16,7 +16,6 @@ _PURPOSE = {
     "cc_test": "APPLICATION",
 }
 
-# Rule kinds whose deps end up statically linked into the output.
 _STATIC_LINKERS = {"cc_binary", "cc_test", "cc_static_library", "cc_shared_library"}
 
 
@@ -36,6 +35,10 @@ def _sanitize(text):
 
 def _spdx_id(label):
     return "SPDXRef-Package-" + _sanitize(label.lstrip("@/"))
+
+
+def _is_main_repo(label):
+    return label.lstrip("@").startswith("//")
 
 
 def _license_expr(licenses):
@@ -86,16 +89,15 @@ def build_document(manifest):
             "versionInfo": _first(meta, "package_version") or "NOASSERTION",
             "downloadLocation": _first(meta, "package_url") or "NOASSERTION",
             "filesAnalyzed": False,
-            "licenseConcluded": "NOASSERTION",
             "licenseDeclared": _license_expr(node["licenses"]),
             "copyrightText": _first(node["licenses"], "copyright_notice") or "NOASSERTION",
             "primaryPackagePurpose": _PURPOSE.get(node["kind"], "OTHER"),
             "comment": "Bazel target %s (%s)" % (label, node["kind"]),
         }
         if pkg["versionInfo"] == "NOASSERTION":
-            del pkg["versionInfo"]  # versionInfo is optional; omit when unknown
+            del pkg["versionInfo"]
         if manifest.get("supplier"):
-            pkg["supplier"] = manifest["supplier"]
+            pkg["supplier"] = manifest["supplier"] if _is_main_repo(label) else "NOASSERTION"
         if node["files"]:
             path = node["files"][0]
             sha1, sha256 = _hashes(path)

@@ -1,14 +1,4 @@
-"""spdx_sbom: generate an SPDX 2.3 JSON SBOM with one package per Bazel target.
-
-Unlike rules_license's generate_sbom (one entry per Bazel package, SPDX 2.2
-tag-value), this rule records every cc_library / cc_binary reached through
-`deps`, the file it produces (static library or executable) with SHA1/SHA256
-checksums, and the relationships between them (STATIC_LINK / DEPENDS_ON).
-
-License data is read from each target's `applicable_licenses`
-(e.g. `package(default_applicable_licenses = [...])`), i.e. from rules_license
-`license()` and `package_info()` targets.
-"""
+"""Generates an SPDX 2.3 JSON SBOM with one package per Bazel target."""
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("@rules_license//rules:providers.bzl", "LicenseInfo", "PackageInfo")
@@ -23,14 +13,22 @@ SpdxNodesInfo = provider(
 
 _DEP_ATTRS = ["deps", "implementation_deps"]
 
+# Empty library that rules_cc adds to every cc_binary.
+_IGNORED_DEPS = [Label("@rules_cc//:link_extra_lib")]
+
 def _str_or_empty(value):
     return value if value else ""
 
+def _metadata_targets(attr):
+    # Bazel renamed applicable_licenses to package_metadata.
+    if hasattr(attr, "package_metadata"):
+        return attr.package_metadata or []
+    return getattr(attr, "applicable_licenses", None) or []
+
 def _license_data(ctx):
-    """Reads LicenseInfo / PackageInfo from the target's applicable_licenses."""
     licenses = []
     packages = []
-    for t in getattr(ctx.rule.attr, "applicable_licenses", None) or []:
+    for t in _metadata_targets(ctx.rule.attr):
         if LicenseInfo in t:
             li = t[LicenseInfo]
             licenses.append(struct(
@@ -57,7 +55,6 @@ def _license_data(ctx):
     return licenses, packages
 
 def _own_outputs(target):
-    """The file this target itself produces: a static library or an executable."""
     files = []
     if CcInfo in target:
         for linker_input in target[CcInfo].linking_context.linker_inputs.to_list():
@@ -79,7 +76,7 @@ def _spdx_aspect_impl(target, ctx):
     trans_files = []
     for attr_name in _DEP_ATTRS:
         for dep in getattr(ctx.rule.attr, attr_name, None) or []:
-            if SpdxNodesInfo in dep:
+            if SpdxNodesInfo in dep and dep.label not in _IGNORED_DEPS:
                 dep_labels.append(str(dep.label))
                 trans_nodes.append(dep[SpdxNodesInfo].nodes)
                 trans_files.append(dep[SpdxNodesInfo].files)
@@ -153,7 +150,7 @@ spdx_sbom = rule(
             doc = "Adds 'Organization: <value>' to creationInfo.creators.",
         ),
         "supplier": attr.string(
-            doc = "Package supplier, e.g. 'Organization: ACME' or 'Person: Jane Doe'.",
+            doc = "Supplier of the main repository's packages, e.g. 'Organization: ACME' or 'Person: Jane Doe'.",
         ),
         "created": attr.string(
             doc = "Fixed creation time (YYYY-MM-DDThh:mm:ssZ) for reproducible output. " +
