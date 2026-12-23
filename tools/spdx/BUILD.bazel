@@ -1,8 +1,0 @@
-load("@rules_python//python:py_binary.bzl", "py_binary")
-
-py_binary(
-    name = "gen_spdx",
-    srcs = ["gen_spdx.py"],
-    main = "gen_spdx.py",
-    visibility = ["//visibility:public"],
-)
